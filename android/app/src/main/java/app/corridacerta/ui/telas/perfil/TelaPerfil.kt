@@ -484,7 +484,7 @@ private fun Configuracao(dep: Dependencias, aoAbrir: (SubPerfil) -> Unit, aoEdit
         )
         val pro by app.corridacerta.dados.Pro.estado.collectAsState()
         val ehPro = app.corridacerta.dados.Pro.ativo(contexto)
-        ItemConfig("Corrida Certa Pro", if (ehPro) (if (pro.trial) "Teste grátis ativo" else if (pro.source == "cortesia") "Cortesia ativa" else "Assinatura ativa") + " · toque para ver" else "Grátis · conheça o Pro (7 dias grátis)") { PedidoPro.abrir() }
+        ItemConfig("Corrida Certa Pro", if (app.corridacerta.util.ModoTeste.versaoDeTeste) "Liberado na versão de teste" else if (ehPro) (if (pro.trial) "Teste grátis ativo" else if (pro.source == "cortesia") "Cortesia ativa" else "Assinatura ativa") + " · toque para ver" else "Grátis · conheça o Pro (7 dias grátis)") { PedidoPro.abrir() }
         ItemConfig("Seu veículo",
             if (v.cadastrado) "${v.tipo.rotulo} · $energias" + (custoKm?.let { " · ${app.corridacerta.util.reais(it)} por km" } ?: "") else "Ainda não configurado") { aoAbrir(SubPerfil.Veiculo) }
         ItemConfig("Registro de corridas",

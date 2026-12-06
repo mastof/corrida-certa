@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -9,8 +11,9 @@ plugins {
  * público). Vem de -PapiTeste=https://... ou de "api.teste=https://..." no
  * android/local.properties.
  */
-val locais = java.util.Properties().apply {
-    rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
+// no script do Gradle, "apply {}" é do Project e "java" é a extensão: por isso "also" e o import
+val locais = Properties().also { p ->
+    rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use { p.load(it) }
 }
 val apiTeste: String = (findProperty("apiTeste") as String?) ?: locais.getProperty("api.teste") ?: "https://api.exemplo.invalid"
 
@@ -27,6 +30,8 @@ android {
         targetSdk = 37
         versionCode = 1
         versionName = "0.1.0"
+        // HTTP sem TLS só no build beta do emulador (-PbetaEmulador); o debug usa xml/rede_debug
+        manifestPlaceholders["textoAberto"] = "false"
     }
 
     buildTypes {
@@ -44,13 +49,20 @@ android {
         // APK para amigos validarem (instala ao lado da versão da loja): Pro
         // liberado, captura das telas ligada, simulador de oferta. Assinado com
         // a chave de debug: não serve para a Play Store.
-        create("teste") {
+        create("beta") {
             initWith(getByName("release"))
             applicationIdSuffix = ".teste"
             versionNameSuffix = "-teste"
             signingConfig = signingConfigs.getByName("debug")
             buildConfigField("String", "API_URL", "\"$apiTeste\"")
             buildConfigField("boolean", "TESTE", "true")
+            // só processadores de celular (ARM): o APK cai de ~100 MB para ~55 MB.
+            // -PbetaEmulador inclui o x86_64, para instalar no emulador.
+            ndk {
+                abiFilters += listOf("arm64-v8a", "armeabi-v7a")
+                if (findProperty("betaEmulador") != null) abiFilters += "x86_64"
+            }
+            if (findProperty("betaEmulador") != null) manifestPlaceholders["textoAberto"] = "true"
         }
     }
 

@@ -19,6 +19,7 @@
     <application
         android:name=".CorridaCertaApp"
         android:allowBackup="false"
+        android:usesCleartextTraffic="${textoAberto}"
         android:dataExtractionRules="@xml/regras_backup"
         android:fullBackupContent="@xml/regras_backup_antigo"
         android:icon="@mipmap/ic_launcher"

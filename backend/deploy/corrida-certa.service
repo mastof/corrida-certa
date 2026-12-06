@@ -1,0 +1,33 @@
+# Servidor do Corrida Certa (systemd). Instalado por deploy/instalar.sh.
+[Unit]
+Description=Corrida Certa (servidor)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=corridacerta
+Group=corridacerta
+WorkingDirectory=/opt/corrida-certa/backend
+# o .env da pasta é lido pelo próprio servidor (process.loadEnvFile)
+ExecStart=/opt/corrida-certa/backend/node_modules/.bin/tsx src/main.ts
+Restart=on-failure
+RestartSec=5
+# PGlite: um processo só no banco; parar com calma para ele fechar os arquivos
+KillSignal=SIGTERM
+TimeoutStopSec=30
+
+# endurecimento: só escreve no banco e não vê o resto da máquina
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/corrida-certa/backend/.data
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+
+[Install]
+WantedBy=multi-user.target

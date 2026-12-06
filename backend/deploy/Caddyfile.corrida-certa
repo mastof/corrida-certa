@@ -1,0 +1,17 @@
+# Bloco do Corrida Certa para o Caddy que já roda na VPS (deploy/instalar.sh
+# troca DOMINIO pelo nome escolhido e acrescenta ao /etc/caddy/Caddyfile).
+DOMINIO {
+	encode zstd gzip
+	request_body {
+		max_size 2MB
+	}
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		-Server
+	}
+	reverse_proxy 127.0.0.1:PORTA {
+		# o servidor só confia no X-Forwarded-For vindo do Caddy (TRUST_PROXY=127.0.0.1)
+		header_up X-Forwarded-For {remote_host}
+	}
+}
