@@ -20,6 +20,10 @@ Avisa se a oferta compensa antes de você aceitar, registra a corrida sozinho, c
 &nbsp;
 <a href="https://x.com/Rakiidan"><img src="https://img.shields.io/badge/@Rakiidan-siga%20no%20X-000000?style=for-the-badge&logo=x&logoColor=white" alt="Siga @Rakiidan no X" height="44" /></a>
 
+<a href="#-pedágio"><img src="https://img.shields.io/badge/Pix-doe%20qualquer%20valor-32BCAD?style=for-the-badge&logo=pix&logoColor=white" alt="Doe por Pix" height="44" /></a>
+&nbsp;
+<a href="https://buymeacoffee.com/mastof"><img src="https://img.shields.io/badge/Buy%20me%20a%20coffee-apoie%20o%20projeto-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black" alt="Apoie o projeto no Buy Me a Coffee" height="44" /></a>
+
 <br /><br />
 
 <table>
