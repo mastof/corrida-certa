@@ -1,4 +1,4 @@
-# Escopo · Corrida Certa (nome provisório)
+# Escopo · Corrida Certa
 
 > Versão 0.2 · 06/12/2026 · status: **proposta para aprovação** · freemium definido em 06/12
 > Decisões marcadas com ✅ já foram tomadas. As marcadas com ❓ ainda estão abertas (seção 10).
@@ -32,7 +32,7 @@ App Android **freemium** e open source que mostra a motoristas de aplicativo e e
 
 Suposições, que valem até alguém mudar:
 - Lançamento em **São Paulo capital**, porque concentra motoristas e tem boa cobertura da ANP e do Google.
-- O nome "Corrida Certa" é provisório; antes de publicar na loja, é preciso checar a disponibilidade do nome e da marca.
+- O nome **Corrida Certa** é definitivo (decidido em 06/12/2026). Antes de publicar na loja, falta registrar a marca no INPI.
 
 ## 4. Fora do escopo do MVP
 
@@ -296,7 +296,7 @@ Toda tela passa pela rotina da skill antes de ser dada como pronta: 360, 390 e 1
 
 ## 10. Questões abertas
 
-1. ❓ **Nome definitivo** e verificação de marca.
+1. ✅ **Nome:** Corrida Certa, definitivo. Falta registrar a marca no INPI antes da loja.
 2. ❓ **Hospedagem do backend:** opção grátis ou barata para Postgres + API + jobs semanais.
 3. ✅ **Provedor de mapa:** OpenFreeMap (decidido no M1). Localização dos postos: OpenStreetMap.
 4. ❓ **Primeira plataforma do overlay:** a mais usada pelos motoristas que testarem.
