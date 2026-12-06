@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Só na versão de teste: o mesmo de src/main/res/xml/leitor_tela.xml mais o simulador
+     de oferta do próprio app (app.corridacerta.teste). Manter as duas listas iguais. -->
+<accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
+    android:accessibilityEventTypes="typeWindowStateChanged|typeWindowContentChanged"
+    android:accessibilityFeedbackType="feedbackGeneric"
+    android:canRetrieveWindowContent="true"
+    android:notificationTimeout="500"
+    android:description="@string/leitor_tela_descricao"
+    android:packageNames="com.ubercab.driver,com.app99.driver,br.com.ifood.driver.app,sinet.startup.inDriver,app.corridacerta.teste" />

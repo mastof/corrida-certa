@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Postos perto e conferência de que a pessoa está no posto (backend aceita até 300 m). -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <!-- Lembretes de manutenção (óleo, pneus, revisão) pela quilometragem estimada. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <!-- Para listar os apps instalados que abrem pela tela inicial (escolher de quais ler os avisos). -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+    </queries>
+
+    <application
+        android:name=".CorridaCertaApp"
+        android:allowBackup="false"
+        android:dataExtractionRules="@xml/regras_backup"
+        android:fullBackupContent="@xml/regras_backup_antigo"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:theme="@style/Tema.Corrida">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <!-- Registro de corridas pelas notificações: só lê os apps escolhidos pela pessoa. -->
+        <service
+            android:name=".notificacoes.LeitorNotificacoes"
+            android:exported="true"
+            android:label="Corrida Certa · corridas pelas notificações"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+        <!-- Sinal da oferta pela tela (M4): serviço de acessibilidade restrito aos apps de plataforma. -->
+        <service
+            android:name=".tela.LeitorTela"
+            android:exported="true"
+            android:label="Corrida Certa · sinal da oferta"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data android:name="android.accessibilityservice" android:resource="@xml/leitor_tela" />
+        </service>
+    </application>
+</manifest>

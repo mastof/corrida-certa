@@ -1,0 +1,41 @@
+{
+  "name": "@corrida-certa/backend",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Base de postos e preços de combustível (ANP + Google Places + comunidade) para motoristas e entregadores.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "tsx watch src/main.ts",
+    "start": "tsx src/main.ts",
+    "migrate": "tsx src/jobs/run.ts migrate",
+    "job:weekly": "tsx src/jobs/run.ts weekly",
+    "job:expire": "tsx src/jobs/run.ts expire",
+    "area:add": "tsx src/jobs/run.ts add-area",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "job:osm": "tsx src/jobs/run.ts osm",
+    "job:osm-brasil": "tsx src/jobs/run.ts osm-brasil",
+    "job:ligar-postos": "tsx src/jobs/run.ts ligar-postos",
+    "job:enderecos": "tsx src/jobs/run.ts enderecos",
+    "job:inatividade": "tsx src/jobs/run.ts inatividade",
+    "criar-admin": "tsx src/jobs/run.ts criar-admin"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "^0.6.1",
+    "csv-parse": "^7.0.3",
+    "fastify": "^5.12.8",
+    "pg": "^8.23.1",
+    "tsx": "^4.23.15",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/pg": "^8.23.1",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

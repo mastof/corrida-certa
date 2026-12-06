@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Só para a janela antes do Compose desenhar. Fonte: design/tokens.css -->
+<resources>
+    <color name="fundo">#EEEDE8</color>
+    <color name="asfalto">#16171A</color>
+    <color name="faixa">#E5AE14</color>
+</resources>

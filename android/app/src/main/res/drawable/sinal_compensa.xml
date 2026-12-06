@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Compensa: polegar para cima (Compensa.svg). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="26dp"
+    android:viewportWidth="72" android:viewportHeight="78">
+    <group android:translateX="-25" android:translateY="-22">
+        <path android:fillColor="#22C55E" android:fillType="evenOdd"
+            android:pathData="M32.5,53.39H43.06a2.18,2.18,0,0,1,2.17,2.18V84.52a2.19,2.19,0,0,1-2.17,2.18H32.5a2.19,2.19,0,0,1-2.18-2.18V55.57a2.19,2.19,0,0,1,2.18-2.18ZM60.2,31.68c1.14,-5.82 10.66,-0.46 11.29,8.91a40.41,40.41,0,0,1-0.81,9.93H84.29c5.65,0.23 10.59,4.28 7.1,10.93c0.8,2.9 0.92,6.3 -1.24,7.65c0.27,4.57 -1,7.41 -3.37,9.65A11.42,11.42,0,0,1,85,84.63c-1.83,2.58 -3.31,2 -6.19,2h-23c-3.64,0 -5.62,-1 -8,-4V57C54.72,55.17 58.36,45.8 60.2,39.65v-8Z" />
+    </group>
+</vector>

@@ -1,0 +1,20 @@
+node_modules/
+.env
+.data/
+dist/
+coverage/
+android/local.properties
+android/.gradle/
+android/build/
+android/app/build/
+android/.kotlin/
+# credenciais do backend local (contas de teste e admin do painel)
+CREDENCIAIS-LOCAIS.md
+# vídeo de apresentação renderizado (gerado por video/render.mjs)
+video/*.mp4
+video/*.wav
+video/previa/
+# APKs gerados
+*.apk
+*.aab
+.claude/

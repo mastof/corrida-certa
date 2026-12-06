@@ -1,0 +1,199 @@
+/* Cópia de design/tokens.css (mantenha igual). */
+/*
+ * Corrida Certa · tokens (método cara-propria)
+ * Mundo: asfalto e tinta de sinalização viária.
+ * Fonte única de verdade de cor, tipo, espaço e raio. O app Android espelha
+ * estes valores no tema do Compose (ver DESIGN.md, parte 5).
+ * Contraste conferido por script (DESIGN.md, parte 2): todo texto >= 4,5:1.
+ */
+
+:root,
+[data-tema="claro"] {
+  /* cimento claro: para ler no sol */
+  --fundo: #eeede8;
+  --superficie: #faf9f6;
+  --rebaixo: #e4e2dc;
+
+  --tinta: #16171a;      /* asfalto */
+  --tinta-2: #45474b;
+  --tinta-3: #5c5e62;    /* 5,0:1 sobre rebaixo */
+
+  --linha: rgba(22, 23, 26, 0.1);
+  --linha-forte: rgba(22, 23, 26, 0.22);
+
+  /* ação: amarelo de faixa viária, tom sujo. No claro leva borda de asfalto
+     (placa de advertência), porque amarelo sobre cimento dá só 1,7:1. */
+  --acao: #e5ae14;
+  --acao-texto: #16171a;
+  --acao-borda: #16171a;
+  --acao-tinta: #7a5900;  /* amarelo escurecido: texto, sobrelinha, ponto final */
+  --acao-suave: color-mix(in srgb, var(--acao) 18%, var(--superficie));
+
+  /* estados: só para estado */
+  --ok: #246e41;      --ok-suave: color-mix(in srgb, var(--ok) 10%, var(--superficie));
+  --alerta: #9e4716;  --alerta-suave: color-mix(in srgb, var(--alerta) 10%, var(--superficie));
+  --erro: #b42a22;    --erro-suave: color-mix(in srgb, var(--erro) 10%, var(--superficie));
+  --info: #2a5ca8;    --info-suave: color-mix(in srgb, var(--info) 10%, var(--superficie));
+  --foco: #2a5ca8;    /* azul de placa indicativa */
+
+  --sombra-alta: 0 12px 32px -12px rgba(22, 23, 26, 0.22);
+  color-scheme: light;
+}
+
+[data-tema="escuro"] {
+  /* asfalto de noite */
+  --fundo: #101113;
+  --superficie: #18191c;
+  --rebaixo: #212327;
+
+  --tinta: #f0efe9;      /* tinta branca de faixa */
+  --tinta-2: #b8b9b5;
+  --tinta-3: #8e908d;
+
+  --linha: rgba(240, 239, 233, 0.08);
+  --linha-forte: rgba(240, 239, 233, 0.18);
+
+  --acao: #f0c02e;
+  --acao-texto: #101113;
+  --acao-borda: #f0c02e;
+  --acao-tinta: #f0c02e;
+  --acao-suave: color-mix(in srgb, var(--acao) 14%, var(--superficie));
+
+  --ok: #6ccb93;      --ok-suave: rgba(108, 203, 147, 0.14);
+  --alerta: #ee9155;  --alerta-suave: rgba(238, 145, 85, 0.14);
+  --erro: #f08378;    --erro-suave: rgba(240, 131, 120, 0.14);
+  --info: #8ab0ee;    --info-suave: rgba(138, 176, 238, 0.14);
+  --foco: #8ab0ee;
+
+  --sombra-alta: 0 16px 40px -16px rgba(0, 0, 0, 0.7);
+  color-scheme: dark;
+}
+
+/* app web e prévias: segue o sistema, a menos que a tela fixe o tema */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema]) {
+    --fundo: #101113; --superficie: #18191c; --rebaixo: #212327;
+    --tinta: #f0efe9; --tinta-2: #b8b9b5; --tinta-3: #8e908d;
+    --linha: rgba(240, 239, 233, 0.08); --linha-forte: rgba(240, 239, 233, 0.18);
+    --acao: #f0c02e; --acao-texto: #101113; --acao-borda: #f0c02e; --acao-tinta: #f0c02e;
+    --ok: #6ccb93; --alerta: #ee9155; --erro: #f08378; --info: #8ab0ee; --foco: #8ab0ee;
+    color-scheme: dark;
+  }
+}
+
+:root {
+  /* semáforo da corrida: igual nos dois temas, cada um com forma própria
+     (círculo, quadrado, triângulo) e luminâncias bem diferentes */
+  --sinal-compensa: #1e7a47;  --sinal-compensa-texto: #ffffff;
+  --sinal-avaliar: #f0a43a;   --sinal-avaliar-texto: #16171a;
+  --sinal-nao: #8f231c;       --sinal-nao-texto: #ffffff;
+
+  /* tipografia: Archivo estreita (placa, visor de bomba) + Public Sans (leitura) */
+  --font-display: "Archivo", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Public Sans", ui-sans-serif, system-ui, sans-serif;
+  --largura-display: 72;          /* eixo wdth da Archivo */
+
+  /* escala 1,25 a partir de 16 */
+  --t-rotulo: 13px;
+  --t-corpo: 16px;
+  --t-1: 20px;
+  --t-2: 25px;
+  --t-3: 31px;
+  --t-4: 39px;
+  --t-5: 49px;
+  --t-6: 61px;
+  --t-7: 76px;
+  --lh-corpo: 1.5;
+  --lh-titulo: 1.1;
+
+  /* espaço: base 8 */
+  --e-meio: 4px;
+  --e-1: 8px;
+  --e-2: 16px;
+  --e-3: 24px;
+  --e-4: 32px;
+  --e-5: 40px;
+  --e-6: 48px;
+  --e-8: 64px;
+
+  /* raios: um por família */
+  --r-controle: 10px;   /* botão, campo, chip, tecla */
+  --r-card: 16px;       /* caixa, totem */
+  --r-folha: 24px;      /* folha de baixo, overlay */
+  --r-pilula: 999px;
+
+  /* toque */
+  --alvo: 44px;
+  --alvo-cta: 48px;
+
+  /* movimento */
+  --curva: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --curva-folha: cubic-bezier(0.22, 1, 0.36, 1);
+  --d-rapida: 120ms;
+  --d-media: 180ms;
+  --d-folha: 260ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --d-rapida: 0ms; --d-media: 0ms; --d-folha: 0ms; }
+}
+
+/* base: pequena, o resto é token direto no componente */
+.tela {
+  background: var(--fundo);
+  color: var(--tinta);
+  font-family: var(--font-sans);
+  font-size: var(--t-corpo);
+  line-height: var(--lh-corpo);
+  -webkit-font-smoothing: antialiased;
+}
+.display {
+  font-family: var(--font-display);
+  font-variation-settings: "wdth" var(--largura-display);
+  font-weight: 800;
+  line-height: var(--lh-titulo);
+  letter-spacing: -0.03em;
+}
+.num {
+  font-family: var(--font-display);
+  font-variation-settings: "wdth" var(--largura-display);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.rotulo {
+  font-size: var(--t-rotulo);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--tinta-3);
+}
+/* sobrelinha da moldura: traço de faixa + texto em maiúsculas */
+.sobrelinha {
+  display: flex;
+  align-items: center;
+  gap: var(--e-1);
+  font-size: var(--t-rotulo);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--acao-tinta);
+}
+.sobrelinha::before {
+  content: "";
+  width: 24px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--acao);
+  box-shadow: 0 0 0 1px var(--acao-borda);
+}
+.ponto { color: var(--acao-tinta); }
+.botao-acao {
+  background: var(--acao);
+  color: var(--acao-texto);
+  border: 1.5px solid var(--acao-borda);
+  transition: background-color var(--d-rapida) ease-out, transform var(--d-rapida) ease-out;
+}
+.botao-acao:active { transform: scale(0.98); }
+:focus-visible { outline: 2px solid var(--foco); outline-offset: 2px; }
+a { color: var(--info); text-underline-offset: 3px; }

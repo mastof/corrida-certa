@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Avaliar: mão aberta, "pare e pense" (pare.svg). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="96" android:viewportHeight="96">
+    <path android:fillColor="#EAB308" android:strokeColor="#A16207" android:strokeWidth="2.5"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M30,48V20a5,5 0,0 1,10 0v23v-29a5,5 0,0 1,10 0v29v-25a5,5 0,0 1,10 0v25v-19a5,5 0,0 1,10 0v31c0,13 -6,21 -17,21H40c-9,0 -14,-6 -19,-14l-8,-11c-4,-5 3,-11 8,-7l9,9z" />
+    <path android:strokeColor="#A16207" android:strokeWidth="2.5" android:strokeLineCap="round" android:pathData="M40,18v20" />
+    <path android:strokeColor="#A16207" android:strokeWidth="2.5" android:strokeLineCap="round" android:pathData="M50,14v24" />
+    <path android:strokeColor="#A16207" android:strokeWidth="2.5" android:strokeLineCap="round" android:pathData="M60,18v20" />
+    <path android:strokeColor="#A16207" android:strokeWidth="2.5" android:strokeLineCap="round" android:pathData="M70,26v16" />
+</vector>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Corrida Certa</string>
+    <string name="leitor_tela_descricao">Lê a oferta de corrida na tela da Uber, 99, iFood e inDrive (valor, km e minutos) e avisa se ela compensa pelo custo do seu veículo; se você aceitar no app da plataforma, a corrida fica em \"a conferir\" para você confirmar. Só lê esses apps e não toca em nada.</string>
+</resources>

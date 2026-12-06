@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Versão de teste: nome diferente na tela inicial e nas configurações do Android. -->
+<resources>
+    <string name="app_name">Corrida Certa Teste</string>
+</resources>

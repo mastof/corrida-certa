@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Leitura da oferta na tela: só os apps de plataforma. O debug troca este
+     arquivo (src/debug/res/xml) para ler também o simulador do próprio app.
+     Lê o texto da janela; não executa gestos nem toca em nada. -->
+<accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
+    android:accessibilityEventTypes="typeWindowStateChanged|typeWindowContentChanged"
+    android:accessibilityFeedbackType="feedbackGeneric"
+    android:canRetrieveWindowContent="true"
+    android:notificationTimeout="500"
+    android:description="@string/leitor_tela_descricao"
+    android:packageNames="com.ubercab.driver,com.app99.driver,br.com.ifood.driver.app,sinet.startup.inDriver" />
