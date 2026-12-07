@@ -28,6 +28,8 @@ export interface OpcoesAdmin {
   clock: () => Date;
   /** Em produção, sem e-mail configurado, "mandar código" responde indisponível (o código não vai para o log). */
   producao?: boolean;
+  /** Só servidor de teste (ADMIN_SEM_2FA=1): entra sem configurar a verificação em duas etapas. Quem já ligou continua pedindo o código. */
+  semDoisFatores?: boolean;
 }
 
 /** Caminho válido: barra + 10 a 64 letras, números ou hífen. */
@@ -100,7 +102,7 @@ export function registrarPainel(app: FastifyInstance, o: OpcoesAdmin) {
     const pronto = async (req: FastifyRequest): Promise<Admin> => {
       const a = await sessao(req);
       if (a.must_change_password) throw new AppError(403, 'change_password', 'Troque a senha provisória', { trocarSenha: true });
-      if (!a.tem_2fa) throw new AppError(403, 'setup_2fa', 'Configure a verificação em duas etapas', { configurar2fa: true });
+      if (!a.tem_2fa && !o.semDoisFatores) throw new AppError(403, 'setup_2fa', 'Configure a verificação em duas etapas', { configurar2fa: true });
       return a;
     };
     const log = (a: Admin, acao: string, userId: string | null, detalhes: string | null, req: FastifyRequest) =>
@@ -137,7 +139,7 @@ export function registrarPainel(app: FastifyInstance, o: OpcoesAdmin) {
 
       api.get('/eu', async (req) => {
         const a = await sessao(req);
-        return { admin: { id: a.id, nome: a.name, email: a.email, trocarSenha: a.must_change_password, tem2fa: a.tem_2fa } };
+        return { admin: { id: a.id, nome: a.name, email: a.email, trocarSenha: a.must_change_password, tem2fa: a.tem_2fa, exige2fa: !o.semDoisFatores } };
       });
 
       api.post('/senha', async (req) => {

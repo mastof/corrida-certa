@@ -162,7 +162,7 @@ let alvo = null;
 async function iniciar() {
   try { eu = (await api('GET', '/eu')).admin; } catch { return; }
   if (eu.trocarSenha) return telaTrocarSenha();
-  if (!eu.tem2fa) return telaConfigurar2fa();
+  if (!eu.tem2fa && eu.exige2fa !== false) return telaConfigurar2fa();
   const nav = h('nav.nav', { 'aria-label': 'Seções' }, SECOES.map(([id, rotulo]) => h('a', { href: `#${id}`, 'data-secao': id }, rotulo, id === 'erros' ? h('span.selo', { hidden: true }) : null)));
   alvo = h('main.conteudo', { tabindex: '-1' });
   raiz.replaceChildren(

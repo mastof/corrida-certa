@@ -183,3 +183,40 @@ describe('painel de administração e relatórios de erro', () => {
     agora = new Date(agora.getTime());
   });
 });
+
+describe('painel sem 2FA (ADMIN_SEM_2FA, só servidor de teste)', () => {
+  it('entra só com senha quando a opção está ligada; sem ela, continua exigindo', async () => {
+    const db = await createTestDb();
+    const agora = new Date('2026-12-06T12:00:00Z');
+    const { senha } = await criarAdmin(db, 'teste@exemplo.test', 'Teste', agora);
+    const entrar = async (semDoisFatores: boolean) => {
+      const app = buildServer({ db, appSecret: SECRET, clock: () => agora, admin: { caminho: CAMINHO, ips: [], cookieSeguro: false, semDoisFatores } });
+      const h = (cookie: string) => ({ cookie, 'x-painel': '1' });
+      const login = await app.inject({ method: 'POST', url: `${CAMINHO}/api/login`, headers: { 'x-painel': '1' }, payload: { email: 'teste@exemplo.test', senha: atual } });
+      const cookie = String(login.headers['set-cookie']).split(';')[0]!;
+      return { app, h: h(cookie) };
+    };
+    let atual = senha;
+    // troca a provisória (a troca vale com ou sem 2FA)
+    {
+      const { app, h } = await entrar(true);
+      expect((await app.inject({ method: 'POST', url: `${CAMINHO}/api/senha`, headers: h, payload: { atual, nova: 'uma-senha-de-teste-longa' } })).statusCode).toBe(200);
+      atual = 'uma-senha-de-teste-longa';
+      await app.close();
+    }
+    {
+      const { app, h } = await entrar(true);
+      expect((await app.inject({ method: 'GET', url: `${CAMINHO}/api/painel`, headers: h })).statusCode).toBe(200);
+      expect((await app.inject({ method: 'GET', url: `${CAMINHO}/api/eu`, headers: h })).json().admin.exige2fa).toBe(false);
+      await app.close();
+    }
+    {
+      const { app, h } = await entrar(false);
+      const r = await app.inject({ method: 'GET', url: `${CAMINHO}/api/painel`, headers: h });
+      expect(r.statusCode).toBe(403);
+      expect(r.json().configurar2fa).toBe(true);
+      await app.close();
+    }
+    await db.close();
+  });
+});

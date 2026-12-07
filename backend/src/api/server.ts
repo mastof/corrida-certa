@@ -34,7 +34,7 @@ export interface ServerDeps {
   /** Em produção, sem correio configurado, a recuperação responde "indisponível". */
   producao?: boolean;
   /** Painel de administração no caminho secreto (sem isso, desligado). */
-  admin?: { caminho: string; ips: string[]; cookieSeguro: boolean };
+  admin?: { caminho: string; ips: string[]; cookieSeguro: boolean; semDoisFatores?: boolean };
   /** Confere as compras na Google Play; sem isso, assinar responde "indisponível". */
   play?: VerificadorPlay;
   /** Atrás de proxy (Caddy, nginx): só aceita o X-Forwarded-For destes endereços (ou deste número de saltos). */

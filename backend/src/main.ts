@@ -28,7 +28,7 @@ const app = buildServer({
   trustProxy: config.trustProxy,
   play,
   legal: config.legal,
-  admin: caminhoPainel ? { caminho: caminhoPainel, ips: config.adminIps, cookieSeguro: config.cookieSecure } : undefined,
+  admin: caminhoPainel ? { caminho: caminhoPainel, ips: config.adminIps, cookieSeguro: config.cookieSecure, semDoisFatores: config.adminSemDoisFatores } : undefined,
 });
 const faltaLegal = faltandoLegal(config.legal);
 if (faltaLegal.length) console.warn(`Termos e privacidade com campos em branco: defina ${faltaLegal.join(', ')} no .env antes de publicar o app.`);

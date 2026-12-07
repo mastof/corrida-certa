@@ -10,6 +10,8 @@ export interface Config {
   mailWebhookToken?: string;
   /** Caminho secreto do painel (ex.: /painel-3f9c1a7b2e). Sem ele, o painel fica desligado. */
   adminPath?: string;
+  /** ADMIN_SEM_2FA=1: o painel não exige a verificação em duas etapas (só para servidor de teste). */
+  adminSemDoisFatores: boolean;
   /** IPs que podem abrir o painel (vazio = todos). */
   adminIps: string[];
   /** Atrás de proxy (Caddy/nginx): endereços do proxy (lista) ou número de saltos. Nunca "confia em todos". */
@@ -57,6 +59,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     mailWebhookUrl: env.MAIL_WEBHOOK_URL || undefined,
     mailWebhookToken: env.MAIL_WEBHOOK_TOKEN || undefined,
     adminPath: env.ADMIN_PATH || undefined,
+    adminSemDoisFatores: env.ADMIN_SEM_2FA === '1',
     adminIps: String(env.ADMIN_IPS || '').split(',').map((s) => s.trim()).filter(Boolean),
     trustProxy: lerTrustProxy(env.TRUST_PROXY),
     playServiceAccount: env.GOOGLE_PLAY_SERVICE_ACCOUNT || undefined,
