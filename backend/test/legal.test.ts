@@ -18,9 +18,13 @@ describe('textos legais (puro)', () => {
     expect(preencher('<a href="mailto:{{email}}">{{email}}</a>', {})).toBe('<a href="mailto:[preencher email]"><mark>[preencher email]</mark></a>');
     expect(preencher('<a href="mailto:{{email}}">x</a>', { email: 'a"b@c.d' })).toBe('<a href="mailto:a&quot;b@c.d">x</a>');
   });
-  it('lista o que falta no .env', () => {
-    expect(faltandoLegal({})).toEqual(['LEGAL_RESPONSAVEL', 'LEGAL_DOCUMENTO', 'LEGAL_EMAIL']);
-    expect(faltandoLegal({ responsavel: 'X', documento: 'CPF 1', email: 'x@y.z' })).toEqual([]);
+  it('lista o que falta no .env (documento é opcional)', () => {
+    expect(faltandoLegal({})).toEqual(['LEGAL_RESPONSAVEL', 'LEGAL_EMAIL']);
+    expect(faltandoLegal({ responsavel: 'X', email: 'x@y.z' })).toEqual([]);
+  });
+  it('documento vazio some do texto, sem "[preencher]"', () => {
+    expect(preencher('é {{responsavel}}{{documento_virgula}}. ({{documento_parenteses}})', { responsavel: 'Ana' })).toBe('é Ana. ()');
+    expect(preencher('é {{responsavel}}{{documento_virgula}}.', { responsavel: 'Ana', documento: 'CNPJ 1' })).toBe('é Ana, CNPJ 1.');
   });
 });
 

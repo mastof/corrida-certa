@@ -17,7 +17,7 @@ export const VIGENCIA_LEGAL = '06/12/2026';
 export interface DadosLegais {
   /** Nome ou razão social de quem responde pelos dados. */
   responsavel?: string;
-  /** "CPF 000.000.000-00" ou "CNPJ 00.000.000/0001-00". */
+  /** Opcional: "CNPJ 00.000.000/0001-00". Pessoa física pode deixar vazio (o CPF ficaria público na página). */
   documento?: string;
   /** E-mail de contato e do encarregado (LGPD art. 41). */
   email?: string;
@@ -33,7 +33,6 @@ const PAGINAS = {
 export function faltandoLegal(d: DadosLegais): string[] {
   return [
     !d.responsavel && 'LEGAL_RESPONSAVEL',
-    !d.documento && 'LEGAL_DOCUMENTO',
     !d.email && 'LEGAL_EMAIL',
   ].filter((x): x is string => !!x);
 }
@@ -47,13 +46,17 @@ export function preencher(html: string, d: DadosLegais): string {
   const valores: Record<string, string | undefined> = {
     responsavel: d.responsavel,
     documento: d.documento,
+    // opcionais: vazio some do texto em vez de virar "[preencher]"
+    documento_virgula: d.documento ? `, ${d.documento}` : '',
+    documento_parenteses: d.documento ? ` (${d.documento})` : '',
     email: d.email,
     vigencia: VIGENCIA_LEGAL,
   };
   const texto = (campo: string) => escapar(valores[campo] ?? `[preencher ${campo}]`);
   // dentro de atributo (href="mailto:{{email}}") vai só texto: a marca <mark> quebraria a tag
   const nosAtributos = html.replace(/="[^"]*"/g, (atributo) => atributo.replace(/\{\{(\w+)\}\}/g, (_, campo: string) => texto(campo)));
-  return nosAtributos.replace(/\{\{(\w+)\}\}/g, (_, campo: string) => (valores[campo] ? texto(campo) : `<mark>[preencher ${campo}]</mark>`));
+  return nosAtributos.replace(/\{\{(\w+)\}\}/g, (_, campo: string) =>
+    valores[campo] ? texto(campo) : valores[campo] === '' ? '' : `<mark>[preencher ${campo}]</mark>`);
 }
 
 const ESTILO = `
