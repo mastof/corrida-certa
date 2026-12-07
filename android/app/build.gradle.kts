@@ -17,6 +17,23 @@ val locais = Properties().also { p ->
 }
 val apiTeste: String = (findProperty("apiTeste") as String?) ?: locais.getProperty("api.teste") ?: "https://api.exemplo.invalid"
 
+/*
+ * Chave de envio para a Google Play (a Play reassina com a chave dela). Fica
+ * FORA do projeto: ~/.corrida-certa/keystore.properties (storeFile,
+ * storePassword, keyAlias, keyPassword), ou o caminho em "assinatura" no
+ * android/local.properties. Sem o arquivo, a variante "interno" não assina.
+ */
+val dadosAssinatura = Properties().also { p ->
+    val arquivo = locais.getProperty("assinatura")?.let { file(it) }
+        ?: file("${System.getProperty("user.home")}/.corrida-certa/keystore.properties")
+    if (arquivo.exists()) arquivo.inputStream().use { p.load(it) }
+}
+
+/** Cada envio à Play precisa de um versionCode maior: o número de commits do Git. */
+val codigoDaVersao: Int = runCatching {
+    providers.exec { commandLine("git", "rev-list", "--count", "HEAD") }.standardOutput.asText.get().trim().toInt()
+}.getOrDefault(1)
+
 android {
     namespace = "app.corridacerta"
     // Compose 2026.12 exige compilar contra 37.1 ou mais nova.
@@ -28,10 +45,19 @@ android {
         applicationId = "app.corridacerta"
         minSdk = 26
         targetSdk = 37
-        versionCode = 1
+        versionCode = codigoDaVersao
         versionName = "0.1.0"
         // HTTP sem TLS só no build beta do emulador (-PbetaEmulador); o debug usa xml/rede_debug
         manifestPlaceholders["textoAberto"] = "false"
+    }
+
+    signingConfigs {
+        if (dadosAssinatura.getProperty("storeFile") != null) create("envio") {
+            storeFile = file(dadosAssinatura.getProperty("storeFile"))
+            storePassword = dadosAssinatura.getProperty("storePassword")
+            keyAlias = dadosAssinatura.getProperty("keyAlias")
+            keyPassword = dadosAssinatura.getProperty("keyPassword")
+        }
     }
 
     buildTypes {
@@ -63,6 +89,18 @@ android {
                 if (findProperty("betaEmulador") != null) abiFilters += "x86_64"
             }
             if (findProperty("betaEmulador") != null) manifestPlaceholders["textoAberto"] = "true"
+        }
+        // Teste interno da Google Play (bundleInterno → .aab): o mesmo modo teste
+        // do beta, mas com o pacote definitivo app.corridacerta e a chave de envio.
+        // Instalado pela Play, não cai no bloqueio do Play Protect para apps de link.
+        create("interno") {
+            initWith(getByName("beta"))
+            applicationIdSuffix = null
+            versionNameSuffix = "-interno"
+            signingConfig = signingConfigs.findByName("envio")
+            manifestPlaceholders["textoAberto"] = "false"
+            // a Play entrega a cada celular só o processador dele
+            ndk { abiFilters.clear() }
         }
     }
 
