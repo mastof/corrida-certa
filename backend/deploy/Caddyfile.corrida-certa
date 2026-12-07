@@ -10,8 +10,6 @@ DOMINIO {
 		X-Content-Type-Options "nosniff"
 		-Server
 	}
-	reverse_proxy 127.0.0.1:PORTA {
-		# o servidor só confia no X-Forwarded-For vindo do Caddy (TRUST_PROXY=127.0.0.1)
-		header_up X-Forwarded-For {remote_host}
-	}
+	# o Caddy troca o X-Forwarded-For pelo IP de quem chegou (o servidor confia só nele: TRUST_PROXY=127.0.0.1)
+	reverse_proxy 127.0.0.1:PORTA
 }

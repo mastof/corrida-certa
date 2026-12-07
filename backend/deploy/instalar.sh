@@ -37,7 +37,9 @@ fi
 
 cd "$PASTA/backend"
 if [ ! -f .env ]; then
-  umask 077
+  # .env só para o dono; a máscara não pode vazar para o resto do script
+  # (o arquivo do Caddy precisa ser legível pelo usuário caddy)
+  touch .env && chmod 600 .env
   cat > .env <<ENV
 NODE_ENV=production
 DATABASE_URL=pglite:./.data/pg
@@ -71,6 +73,7 @@ if grep -q "^import /etc/caddy/sites/" /etc/caddy/Caddyfile; then
   DESTINO=/etc/caddy/sites/corrida-certa.caddy
   [ -f "$DESTINO" ] && cp "$DESTINO" "/root/corrida-certa.caddy.antes.$(date +%Y%m%d%H%M%S)"
   printf '%s\n' "$BLOCO" > "$DESTINO"
+  chmod 644 "$DESTINO"
   desfazer() { rm -f "$DESTINO"; }
 else
   DESTINO=/etc/caddy/Caddyfile
