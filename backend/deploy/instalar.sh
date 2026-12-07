@@ -63,12 +63,27 @@ cp deploy/corrida-certa.service /etc/systemd/system/corrida-certa.service
 systemctl daemon-reload
 systemctl enable --now corrida-certa
 
-# Caddy: acrescenta o bloco uma vez, confere e recarrega (sem derrubar os outros sites)
-if ! grep -q "^$DOMINIO {" /etc/caddy/Caddyfile; then
-  cp /etc/caddy/Caddyfile "/etc/caddy/Caddyfile.antes-corrida-certa.$(date +%Y%m%d%H%M%S)"
-  { echo; sed -e "s/DOMINIO/$DOMINIO/" -e "s/PORTA/$PORTA/" deploy/Caddyfile.corrida-certa; } >> /etc/caddy/Caddyfile
+# Caddy: um arquivo próprio em /etc/caddy/sites quando o Caddyfile já importa
+# essa pasta (cada site no seu arquivo); senão acrescenta ao Caddyfile. Confere
+# antes de recarregar e desfaz se não validar (os outros sites não caem).
+BLOCO=$(sed -e "s/DOMINIO/$DOMINIO/" -e "s/PORTA/$PORTA/" deploy/Caddyfile.corrida-certa)
+if grep -q "^import /etc/caddy/sites/" /etc/caddy/Caddyfile; then
+  DESTINO=/etc/caddy/sites/corrida-certa.caddy
+  [ -f "$DESTINO" ] && cp "$DESTINO" "/root/corrida-certa.caddy.antes.$(date +%Y%m%d%H%M%S)"
+  printf '%s\n' "$BLOCO" > "$DESTINO"
+  desfazer() { rm -f "$DESTINO"; }
+else
+  DESTINO=/etc/caddy/Caddyfile
+  COPIA="/etc/caddy/Caddyfile.antes-corrida-certa.$(date +%Y%m%d%H%M%S)"
+  cp "$DESTINO" "$COPIA"
+  grep -q "^$DOMINIO {" "$DESTINO" || printf '\n%s\n' "$BLOCO" >> "$DESTINO"
+  desfazer() { cp "$COPIA" "$DESTINO"; }
 fi
-caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
+if ! caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile; then
+  desfazer
+  echo "Caddy não validou: mudança desfeita, os outros sites seguem como estavam"
+  exit 1
+fi
 systemctl reload caddy
 
 for i in $(seq 1 30); do
