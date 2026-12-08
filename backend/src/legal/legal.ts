@@ -12,7 +12,7 @@ import type { FastifyInstance } from 'fastify';
 const PASTA = fileURLToPath(new URL('./', import.meta.url));
 
 /** Data desta versão dos textos (mude junto quando mudar algo importante). */
-export const VIGENCIA_LEGAL = '06/12/2026';
+export const VIGENCIA_LEGAL = '08/12/2026';
 
 export interface DadosLegais {
   /** Nome ou razão social de quem responde pelos dados. */

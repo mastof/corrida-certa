@@ -18,7 +18,6 @@ import app.corridacerta.dados.NominatimGeocodificador
 import app.corridacerta.dados.Pro
 import app.corridacerta.dados.RotasOsrm
 import app.corridacerta.erros.RelatorioErros
-import app.corridacerta.tela.Capturas
 import app.corridacerta.tela.Recentes
 import app.corridacerta.ui.telas.combustivel.Dependencias
 
@@ -54,6 +53,9 @@ class CorridaCertaApp : Application() {
         Pro.carregar(this)
         app.corridacerta.lembretes.agendarLembretes(this)
         ConferirPro.agendar(this)
+        // a captura das telas saiu do app: apaga o que a versão de teste tinha guardado
+        java.io.File(filesDir, "capturas.jsonl").delete()
+        getSharedPreferences("leitor_tela", MODE_PRIVATE).edit { remove("captura") }
     }
 }
 
@@ -62,7 +64,7 @@ fun Context.corridaCerta(): CorridaCertaApp = applicationContext as CorridaCerta
 /**
  * Ao sair da conta (ou entrar com outra): apaga o que era dela neste celular.
  * Fica o veículo: é a configuração do carro do celular (ao criar conta ele vai
- * junto; ao entrar, o da conta substitui) e o modo de captura ligado/desligado.
+ * junto; ao entrar, o da conta substitui).
  */
 private fun limparDadosDaConta(c: Context) {
     Pro.limpar(c)
@@ -70,6 +72,5 @@ private fun limparDadosDaConta(c: Context) {
     GuardaTurnosPreferencias(c).salvar(emptyList())
     Recentes.limpar(c)
     c.getSharedPreferences("leitor_tela", Context.MODE_PRIVATE).edit { remove("custo_km") }
-    Capturas.apagar(c)
     EnviarVeiculo.cancelar(c)
 }

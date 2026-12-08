@@ -127,7 +127,6 @@ fun TelaLeituraTela(aoVoltar: () -> Unit, aoSimular: () -> Unit) {
             }
             BotaoAcao("Abrir configurações do Android", { abrir(contexto) })
         }
-        SecaoCaptura()
         BasicText(
             "Beta: as plataformas mudam as telas sem aviso. Se o sinal não aparecer ou ler errado, os números da oferta continuam valendo; o app é atualizado para ler de novo.",
             style = Tipos.corpo.copy(color = c.tinta2),
@@ -135,80 +134,6 @@ fun TelaLeituraTela(aoVoltar: () -> Unit, aoSimular: () -> Unit) {
         if (app.corridacerta.util.ModoTeste.ligado) {
             BotaoLinha("Simular uma oferta (teste)", aoSimular, Modifier.fillMaxWidth())
         }
-    }
-}
-
-/**
- * Ajudar a calibrar: guarda os textos das telas das plataformas (sem nomes
- * nem endereços) num arquivo que a pessoa exporta e manda para quem quiser.
- */
-@Composable
-private fun SecaoCaptura() {
-    val c = Tema.cores
-    val contexto = LocalContext.current
-    val escopo = androidx.compose.runtime.rememberCoroutineScope()
-    var ligada by remember { mutableStateOf(app.corridacerta.tela.Capturas.ligada(contexto)) }
-    var quantas by remember { mutableStateOf(app.corridacerta.tela.Capturas.quantas(contexto)) }
-    var confirmarApagar by remember { mutableStateOf(false) }
-    var aviso by remember { mutableStateOf<String?>(null) }
-    // a contagem sobe enquanto a pessoa roda: confere ao voltar para a tela
-    val ciclo = LocalLifecycleOwner.current
-    DisposableEffect(ciclo) {
-        val obs = LifecycleEventObserver { _, e -> if (e == Lifecycle.Event.ON_RESUME) quantas = app.corridacerta.tela.Capturas.quantas(contexto) }
-        ciclo.lifecycle.addObserver(obs)
-        onDispose { ciclo.lifecycle.removeObserver(obs) }
-    }
-    val salvar = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.CreateDocument("text/plain")) { uri ->
-        if (uri == null) return@rememberLauncherForActivityResult
-        escopo.launch {
-            aviso = runCatching {
-                val telas = app.corridacerta.tela.Capturas.ler(contexto)
-                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                    contexto.contentResolver.openOutputStream(uri)?.use { it.write(app.corridacerta.dados.Captura.exportar(telas).toByteArray()) }
-                }
-                "Arquivo salvo com ${app.corridacerta.util.plural(telas.size, "tela", "telas")}. Mande para quem cuida do app."
-            }.getOrElse { "Não deu para salvar o arquivo. Tente de novo." }
-        }
-    }
-    Column(
-        Modifier.fillMaxWidth().background(c.superficie, Raio.card).border(1.dp, c.linhaForte, Raio.card).padding(Espaco.e2),
-        verticalArrangement = Arrangement.spacedBy(Espaco.e1),
-    ) {
-        BasicText("Ajudar a calibrar a leitura".uppercase(), style = Tipos.rotulo.copy(color = c.tinta3))
-        BasicText(
-            "Guarda no celular os textos das telas da Uber, 99, iFood e inDrive. Nomes, ruas e bairros viram \"•••\": ficam só valores, km, minutos e as palavras da oferta. Nada é enviado: você exporta o arquivo e decide para quem mandar.",
-            style = Tipos.corpo.copy(color = c.tinta2),
-        )
-        Row(
-            Modifier.fillMaxWidth().heightIn(min = Espaco.alvo)
-                .toggleable(ligada, role = androidx.compose.ui.semantics.Role.Switch) { novo -> ligada = novo; app.corridacerta.tela.Capturas.ligar(contexto, novo) },
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(Espaco.e2),
-        ) {
-            BasicText(if (ligada) "Captura ligada" else "Captura desligada", Modifier.weight(1f), style = Tipos.corpo.copy(color = c.tinta, fontWeight = FontWeight.SemiBold))
-            // chave ligada em tinta com bolinha em fundo (DESIGN 4): nunca amarela
-            Box(
-                Modifier.size(width = 52.dp, height = 32.dp).background(if (ligada) c.tinta else c.rebaixo, Raio.pilula).border(1.dp, if (ligada) c.tinta else c.linhaForte, Raio.pilula).padding(4.dp),
-                contentAlignment = if (ligada) Alignment.CenterEnd else Alignment.CenterStart,
-            ) { Box(Modifier.size(24.dp).background(if (ligada) c.fundo else c.tinta3, Raio.pilula)) }
-        }
-        BasicText(
-            when (quantas) { 0 -> "Nenhuma tela guardada ainda."; else -> "${app.corridacerta.util.plural(quantas, "tela guardada", "telas guardadas")} (fica com as últimas ${app.corridacerta.dados.Captura.MAXIMO})." },
-            style = Tipos.corpo.copy(color = c.tinta2, fontSize = Escala.rotulo),
-        )
-        if (quantas > 0) {
-            BotaoLinha("Exportar arquivo", { salvar.launch("corrida-certa-telas-${java.time.LocalDate.now()}.txt") }, Modifier.fillMaxWidth())
-            if (!confirmarApagar) {
-                BotaoLinha("Apagar as telas guardadas", { confirmarApagar = true }, Modifier.fillMaxWidth())
-            } else {
-                Aviso("Apagar as ${app.corridacerta.util.plural(quantas, "tela", "telas")} guardadas? Não dá para desfazer.", cor = c.erro)
-                Row(horizontalArrangement = Arrangement.spacedBy(Espaco.e1)) {
-                    BotaoLinha("Cancelar", { confirmarApagar = false }, Modifier.weight(1f))
-                    BotaoLinha("Apagar", { app.corridacerta.tela.Capturas.apagar(contexto); quantas = 0; confirmarApagar = false; aviso = "Telas apagadas." }, Modifier.weight(1f))
-                }
-            }
-        }
-        aviso?.let { BasicText(it, style = Tipos.corpo.copy(color = c.tinta2)) }
     }
 }
 

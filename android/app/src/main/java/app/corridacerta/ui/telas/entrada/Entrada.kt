@@ -78,7 +78,7 @@ private val RESUMO_TERMOS = listOf(
     TopicoInfo("Corridas e veículo", "As corridas que você salva e a configuração do veículo ficam na sua conta, para voltar se você trocar de celular. Outros motoristas não veem."),
     TopicoInfo("Localização", "Só para achar postos e preços perto de você, conferir que você está no posto ao informar um preço e, se você pedir, marcar de onde saiu numa corrida particular. O app não acompanha você em segundo plano."),
     TopicoInfo("Leitura da tela e dos avisos", "Opcional. Acontece no celular, só nos apps das plataformas que você escolher, e o texto lido não sai dele. Só a corrida que entra no extrato vai para a sua conta."),
-    TopicoInfo("Relatório de erros", "Quando o app dá erro, ele manda o que deu errado e, se você deixar, um print da tela do próprio app (nunca de outro). Dá para tirar o print em Perfil › Configuração."),
+    TopicoInfo("Relatório de erros", "Quando o app dá erro, ele manda só o erro técnico (sem print de tela, sem e-mail), para a gente corrigir."),
 )
 
 /** Primeira vez: o que é o app e os dois caminhos. */

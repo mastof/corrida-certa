@@ -71,14 +71,14 @@ describe('painel de administração e relatórios de erro', () => {
     await outro.close();
   });
 
-  it('o app manda erro com print, com ou sem conta', async () => {
+  it('o app manda erro, com ou sem conta; print de versão antiga é jogado fora', async () => {
     const corpo = { kind: 'crash', exception: 'java.lang.IllegalStateException', message: 'quebrou', stack: 'x\n\tat app.corridacerta.ui.Tela.f(Tela.kt:3)', screen: 'Ganhos', appVersion: '0.1.0', screenshot: JPEG };
     const com = await app.inject({ method: 'POST', url: '/v1/errors', headers: { authorization: `Bearer ${token}` }, payload: corpo });
     expect(com.statusCode).toBe(201);
     const sem = await app.inject({ method: 'POST', url: '/v1/errors', payload: { ...corpo, screenshot: null } });
     expect(sem.statusCode).toBe(201);
-    const ruim = await app.inject({ method: 'POST', url: '/v1/errors', payload: { ...corpo, screenshot: Buffer.from('não é imagem').toString('base64') } });
-    expect(ruim.statusCode).toBe(415);
+    const { rows } = await db.query<{ n: number }>('select count(*)::int as n from error_reports where screenshot is not null');
+    expect(rows[0]!.n).toBe(0);
   });
 
   it('página do painel tem cabeçalhos de segurança e redireciona sem barra', async () => {
@@ -134,15 +134,15 @@ describe('painel de administração e relatórios de erro', () => {
     expect(t.crashes24).toBe(2);
   });
 
-  it('erros: agrupa, mostra o print, resolve e reabre quando volta', async () => {
+  it('erros: agrupa, sem print, resolve e reabre quando volta', async () => {
     const lista = (await painel('GET', '/erros')).json().erros;
     expect(lista).toHaveLength(1);
     expect(lista[0].ocorrencias).toBe(2);
     expect(lista[0].pessoas).toBe(1);
     const detalhe = (await painel('GET', `/erros/${lista[0].ultimo_id - 1}`)).json().erro;
     expect(detalhe.email).toBe('ana@exemplo.test');
-    const print = await painel('GET', `/erros/${detalhe.id}/print`);
-    expect(print.headers['content-type']).toBe('image/jpeg');
+    expect(detalhe.tem_print).toBe(false);
+    expect((await painel('GET', `/erros/${detalhe.id}/print`)).statusCode).toBe(404);
     await painel('POST', `/erros/grupo/${lista[0].fingerprint}/resolver`, { resolvido: true });
     expect((await painel('GET', '/erros')).json().erros).toHaveLength(0);
     // aconteceu de novo: volta para "abertos"

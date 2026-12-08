@@ -73,7 +73,7 @@ android {
             isMinifyEnabled = false
         }
         // APK para amigos validarem (instala ao lado da versão da loja): Pro
-        // liberado, captura das telas ligada, simulador de oferta. Assinado com
+        // liberado e simulador de oferta. Assinado com
         // a chave de debug: não serve para a Play Store.
         create("beta") {
             initWith(getByName("release"))

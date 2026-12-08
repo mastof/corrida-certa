@@ -93,7 +93,7 @@ fun mensagemDeErro(e: Throwable): String = when (e) {
                 else -> "Não deu certo agora. Tente de novo."
             } }
     is IOException -> "Sem conexão com o servidor. Confira a internet e tente de novo."
-    // erro que não era para acontecer: vira relatório automático (com print da tela do app)
+    // erro que não era para acontecer: vira relatório automático (só o erro técnico)
     else -> { app.corridacerta.erros.RelatorioErros.registrar(e); "Algo deu errado. Tente de novo." }
 }
 

@@ -256,7 +256,8 @@ export function buildServer(deps: ServerDeps) {
     return { pro: await registrarCompraPlay(db, deps.play, userId, productId, purchaseToken, clock(), (m) => app.log.warn(m)) };
   });
 
-  // Relatório de erro do app (crash ou erro inesperado), com print opcional da tela do próprio app.
+  // Relatório de erro do app (crash ou erro inesperado): só o erro técnico. O app não manda mais
+  // print de tela; o campo "screenshot" de versões antigas é aceito e jogado fora (nunca é guardado).
   const relatorioBody = z.object({
     kind: z.enum(['crash', 'erro']),
     exception: z.string().min(1).max(300),
@@ -273,8 +274,10 @@ export function buildServer(deps: ServerDeps) {
   app.post('/v1/errors', { bodyLimit: 1024 * 1024 }, async (req, reply) => {
     barrar(errosPorIp.esperaMs(req.ip));
     errosPorIp.registrar(req.ip);
-    const corpo = relatorioBody.parse(req.body);
-    const tamanho = JSON.stringify(corpo).length;
+    const recebido = relatorioBody.parse(req.body);
+    // a cota conta o que chegou (com o print que versões antigas mandam), mas o print não é guardado
+    const tamanho = JSON.stringify(recebido).length;
+    const { screenshot: _semPrint, ...corpo } = recebido;
     if (!espacoErrosPorIp.cabe(req.ip, tamanho)) throw new AppError(429, 'too_many_attempts', 'Muitos relatórios hoje. Tente amanhã.');
     const r = await guardarRelatorio(db, usuarioOpcional(req), corpo, clock());
     espacoErrosPorIp.registrar(req.ip, tamanho);

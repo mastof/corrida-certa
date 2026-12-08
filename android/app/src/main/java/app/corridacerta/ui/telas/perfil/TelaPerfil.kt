@@ -478,7 +478,7 @@ private fun Configuracao(dep: Dependencias, aoAbrir: (SubPerfil) -> Unit, aoEdit
     Column {
         BasicText("Configuração".uppercase(), style = Tipos.rotulo.copy(color = c.tinta3), modifier = Modifier.padding(bottom = Espaco.e1).semantics { heading() })
         if (app.corridacerta.util.ModoTeste.versaoDeTeste) Aviso(
-            "Versão de teste: o Pro está liberado e a captura das telas vem ligada. Ela salva no celular só o texto das ofertas, sem nomes, ruas e telefones, e não grava vídeo. Para mandar, use Registro de corridas › Sinal pela tela › exportar o arquivo.",
+            "Versão de teste: o Pro está liberado, sem pagar, para você testar tudo.",
             Modifier.padding(bottom = Espaco.e2),
             cor = c.info,
         )
@@ -505,12 +505,6 @@ private fun Configuracao(dep: Dependencias, aoAbrir: (SubPerfil) -> Unit, aoEdit
                         .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK),
                 )
             }
-        }
-        // o relatório de erro é sempre automático; o print da tela do app só vai se a pessoa ligar
-        var comPrint by remember { mutableStateOf(app.corridacerta.erros.RelatorioErros.printLigado(contexto)) }
-        ItemConfig("Relatório de erros", if (comPrint) "Automático, com print da tela do app · toque para mandar sem print" else "Automático, sem print · toque para mandar com print") {
-            comPrint = !comPrint
-            app.corridacerta.erros.RelatorioErros.definirPrint(contexto, comPrint)
         }
         if (app.corridacerta.util.ModoTeste.ligado) ItemConfig("Testar relatório de erro", "Só na versão de teste: manda um erro de mentira") {
             app.corridacerta.erros.RelatorioErros.registrar(IllegalStateException("Erro de teste do relatório (app de debug)"))

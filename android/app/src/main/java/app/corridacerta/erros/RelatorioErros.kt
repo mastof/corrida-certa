@@ -1,17 +1,9 @@
 package app.corridacerta.erros
 
-import android.app.Activity
 import android.app.Application
 import android.content.Context
-import android.graphics.Bitmap
 import android.os.Build
-import android.os.Bundle
-import android.os.Handler
-import android.os.Looper
-import android.util.Base64
 import androidx.core.content.edit
-import androidx.core.graphics.scale
-import androidx.core.view.drawToBitmap
 import androidx.work.Constraints
 import androidx.work.CoroutineWorker
 import androidx.work.ExistingWorkPolicy
@@ -25,14 +17,10 @@ import app.corridacerta.dados.ErroApi
 import app.corridacerta.dados.GuardaTokenPreferencias
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
-import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.IOException
-import java.lang.ref.WeakReference
 import java.time.Instant
 import java.util.UUID
-import java.util.concurrent.CountDownLatch
-import java.util.concurrent.TimeUnit
 
 /** O que vai para o servidor (POST /v1/errors). */
 @Serializable
@@ -47,12 +35,11 @@ data class Relatorio(
     val device: String? = null,
     val happenedAt: String? = null,
     val context: Map<String, String>? = null,
-    val screenshot: String? = null,
 )
 
 /** Partes sem Android, testadas em RelatorioErrosTest. */
 object Relatorios {
-    fun de(t: Throwable, fatal: Boolean, tela: String?, contexto: Map<String, String>, agora: Instant, print: String?): Relatorio = Relatorio(
+    fun de(t: Throwable, fatal: Boolean, tela: String?, contexto: Map<String, String>, agora: Instant): Relatorio = Relatorio(
         kind = if (fatal) "crash" else "erro",
         exception = t.javaClass.name,
         message = mensagem(t)?.take(2000),
@@ -63,7 +50,6 @@ object Relatorios {
         device = listOfNotNull(Build.MANUFACTURER, Build.MODEL).joinToString(" ").ifBlank { null },
         happenedAt = agora.toString(),
         context = contexto.ifEmpty { null },
-        screenshot = print,
     )
 
     private val JSON_LIDO = Regex("""JSON input:.*""")
@@ -115,41 +101,26 @@ object Relatorios {
 
 /**
  * Relatório de erro automático. Quando o app quebra (crash) ou acontece um erro
- * inesperado, guarda a pilha (sem e-mails nem tokens), a tela e, se a pessoa
- * ligou, um print **da tela do próprio app**
- * (nunca de outro app: o print sai da janela do Corrida Certa, e só quando ela
- * está aberta na frente). O envio é feito pelo WorkManager quando há internet;
- * o crash vai na próxima vez que o app abrir.
+ * inesperado, guarda só o erro técnico: a pilha (sem e-mails nem tokens), a aba,
+ * a versão e o aparelho. Sem print de tela. O envio é feito pelo WorkManager
+ * quando há internet; o crash vai na próxima vez que o app abrir.
  */
-// guarda só o applicationContext (vive o app inteiro) e a Activity por WeakReference: não vaza
+// guarda só o applicationContext, que vive o app inteiro: não vaza
 @android.annotation.SuppressLint("StaticFieldLeak")
 object RelatorioErros {
     private const val PASTA = "erros"
     private const val MAXIMO_PENDENTES = 20
-    private const val LARGURA_PRINT = 540
     private val json = Json { encodeDefaults = false; explicitNulls = false; ignoreUnknownKeys = true }
 
     private lateinit var app: Context
-    @Volatile private var naFrente: WeakReference<Activity>? = null
     /** Aba ou tela aberta agora (MainActivity atualiza). */
     @Volatile var tela: String? = null
     private val recentes = mutableMapOf<String, Long>()
 
-    /** Print da tela do app no relatório: só se a pessoa ligar (Perfil › Relatório de erros). */
-    fun printLigado(c: Context): Boolean = c.getSharedPreferences("erros", Context.MODE_PRIVATE).getBoolean("print", false)
-    fun definirPrint(c: Context, ligado: Boolean) = c.getSharedPreferences("erros", Context.MODE_PRIVATE).edit { putBoolean("print", ligado) }
-
     fun iniciar(application: Application) {
         app = application.applicationContext
-        application.registerActivityLifecycleCallbacks(object : Application.ActivityLifecycleCallbacks {
-            override fun onActivityResumed(a: Activity) { naFrente = WeakReference(a) }
-            override fun onActivityPaused(a: Activity) { if (naFrente?.get() === a) naFrente = null }
-            override fun onActivityCreated(a: Activity, b: Bundle?) {}
-            override fun onActivityStarted(a: Activity) {}
-            override fun onActivityStopped(a: Activity) {}
-            override fun onActivitySaveInstanceState(a: Activity, b: Bundle) {}
-            override fun onActivityDestroyed(a: Activity) {}
-        })
+        // versões antigas tinham a opção de mandar print: some a preferência que sobrou
+        app.getSharedPreferences("erros", Context.MODE_PRIVATE).edit { remove("print") }
         val anterior = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { thread, erro ->
             runCatching { registrar(erro, fatal = true, enviarJa = false) }
@@ -171,37 +142,9 @@ object RelatorioErros {
             if (!fatal && (recentes[chave] ?: 0) > agora - 10 * 60_000) return
             recentes[chave] = agora
         }
-        val print = if (printLigado(app)) runCatching { tirarPrint() }.getOrNull() else null
-        val r = Relatorios.de(t, fatal, tela, contexto, Instant.ofEpochMilli(agora), print)
+        val r = Relatorios.de(t, fatal, tela, contexto, Instant.ofEpochMilli(agora))
         guardar(r)
         if (enviarJa) enviarPendentes(app)
-    }
-
-    /** Print da janela do app na frente, reduzido para 540 px de largura (JPEG). */
-    // desenha na thread principal (espera até 0,7 s quando vem de outra) e comprime aqui mesmo: ver paraJpeg
-    @android.annotation.SuppressLint("ThreadConstraint")
-    private fun tirarPrint(): String? {
-        val a = naFrente?.get() ?: return null
-        val raiz = a.window?.decorView ?: return null
-        if (raiz.width == 0 || raiz.height == 0) return null
-        var bitmap: Bitmap? = null
-        if (Looper.myLooper() == Looper.getMainLooper()) {
-            bitmap = raiz.drawToBitmap()
-        } else {
-            val pronto = CountDownLatch(1)
-            Handler(Looper.getMainLooper()).post { bitmap = runCatching { raiz.drawToBitmap() }.getOrNull(); pronto.countDown() }
-            if (!pronto.await(700, TimeUnit.MILLISECONDS)) return null
-        }
-        return bitmap?.let { paraJpeg(it) }
-    }
-
-    // No crash já estamos na thread principal e o app vai fechar; um JPEG de 540 px leva poucos ms.
-    @android.annotation.SuppressLint("ThreadConstraint", "WrongThread")
-    private fun paraJpeg(b: Bitmap): String {
-        val menor = if (b.width > LARGURA_PRINT) b.scale(LARGURA_PRINT, b.height * LARGURA_PRINT / b.width) else b
-        val saida = ByteArrayOutputStream()
-        menor.compress(Bitmap.CompressFormat.JPEG, 60, saida)
-        return Base64.encodeToString(saida.toByteArray(), Base64.NO_WRAP)
     }
 
     private fun pasta(c: Context) = File(c.filesDir, PASTA).apply { mkdirs() }

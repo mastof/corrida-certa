@@ -2,7 +2,7 @@
 
 Passo a passo para colocar o Corrida Certa no **teste interno** da Play, para até 100 pessoas instalarem pela Play Store. Instalado pela Play, o app não cai no bloqueio do Play Protect para apps baixados por link (que bloqueia quem declara leitura da tela ou das notificações).
 
-O arquivo enviado é o `.aab` da variante `interno`: pacote definitivo `app.corridacerta`, Pro liberado e captura das telas ligada (modo teste), servidor da VPS.
+O arquivo enviado é o `.aab` da variante `interno`: pacote definitivo `app.corridacerta`, Pro liberado (modo teste), servidor da VPS.
 
 ## O que já está pronto
 
@@ -61,7 +61,7 @@ A Play costuma pedir estes itens antes de liberar qualquer lançamento, inclusiv
 | Outras informações financeiras | Sim | Obrigatório para registrar corridas | Funcionalidade do app (valores das corridas) |
 | Outras ações no app | Sim | Obrigatório | Funcionalidade do app (corridas, veículo) |
 | Mensagens no app: outras mensagens no app | Sim | Opcional | Funcionalidade do app (comentários nas avaliações de postos) |
-| Registros de falhas e Diagnóstico | Sim | Automático | Análises (relatório de erro; print só se a pessoa ligar) |
+| Registros de falhas e Diagnóstico | Sim | Automático | Análises (relatório de erro: só o erro técnico, sem print) |
 | Outros conteúdos gerados pelo usuário | Sim | Opcional | Funcionalidade do app (preços e avaliações) |
 
 O texto lido da tela e dos avisos das plataformas é processado no celular e não é coletado (só a corrida que a pessoa confirma vai para a conta, e ela já está em "Outras informações financeiras").

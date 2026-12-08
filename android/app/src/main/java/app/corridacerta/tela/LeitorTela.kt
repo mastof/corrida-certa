@@ -11,7 +11,6 @@ import android.view.accessibility.AccessibilityNodeInfo
 import androidx.core.content.edit
 import app.corridacerta.BuildConfig
 import app.corridacerta.dados.AceiteDeOferta
-import app.corridacerta.dados.Captura
 import app.corridacerta.dados.Custo
 import app.corridacerta.dados.GuardaDetectadasPreferencias
 import app.corridacerta.dados.GuardaVeiculoPreferencias
@@ -76,10 +75,6 @@ class LeitorTela : AccessibilityService() {
         val textos = ArrayList<String>()
         coletar(raiz, textos, 0)
         val oferta = LeitorOfertas.ler(plataforma, textos)
-        // modo de captura (opcional): guarda a tela sem nomes nem endereços, para calibrar a leitura
-        if (Capturas.ligada(this) && Captura.interessa(textos)) {
-            runCatching { Capturas.guardar(this, Captura.montar(Instant.now().toString(), pacote, textos, oferta)) }
-        }
         val telaDeAceite = oferta == null && LeitorOfertas.telaDeAceite(textos)
         aceite.ler(plataforma, oferta, telaDeAceite, System.currentTimeMillis())?.let { aceita ->
             ofertaAvisada = null

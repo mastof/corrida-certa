@@ -214,7 +214,7 @@ O app cria a conta (`POST /v1/auth/register`) ou entra (`POST /v1/auth/login`) e
 | POST | `/v1/contributions/:id/votes` | `{ vote: 1 \| -1, position }`. Pede conta com e-mail |
 | GET | `/v1/contributions/nearby?lat&lng` | pendências por perto, para o app perguntar "Confere?" |
 | POST | `/v1/billing/play` | confere a compra na Google Play e libera o Pro |
-| POST | `/v1/errors` | relatório de erro do app (com print opcional da tela do app) |
+| POST | `/v1/errors` | relatório de erro do app (só o erro técnico; print de versão antiga é descartado) |
 
 Exemplo de preço informado:
 
@@ -242,7 +242,6 @@ O visual segue o [`DESIGN.md`](DESIGN.md): as cores do app espelham [`design/tok
 ### Como cada parte funciona
 
 - **Sinal da oferta (beta):** `tela/LeitorTela.kt` é um serviço de acessibilidade que só recebe eventos dos pacotes da Uber, 99, iFood e inDrive ([`res/xml/leitor_tela.xml`](android/app/src/main/res/xml/leitor_tela.xml)). Lê o texto da oferta, avisa pelo canal "Sinal da oferta" e, se em seguida aparecer a tela de "indo buscar", salva a corrida no extrato. Nunca toca na tela nem desenha por cima do app da plataforma. Regras em `dados/LeitorOfertas.kt` (testes em `OfertasTest`). No app de debug, Perfil › Registro de corridas › Sinal pela tela › **Simular uma oferta** testa sem as plataformas.
-- **Calibrar com ofertas reais:** o modo de captura guarda as telas das plataformas sem nomes nem endereços (`dados/Captura.kt`). O motorista roda um dia, exporta o .txt e manda, e cada linha traz o texto da tela e o que o leitor entendeu.
 - **Corridas pelos avisos:** `notificacoes/LeitorNotificacoes.kt` só olha os apps que a pessoa escolheu. Regras em `dados/LeitorCorridas.kt` (testes em `LeitorTest`). Para testar no debug:
 
   ```powershell
@@ -271,7 +270,7 @@ pnpm criar-admin seu@email.com "Seu Nome"   # de novo = senha provisória nova; 
 - **Erros do app:** agrupados pelo mesmo ponto do código, com versão, aparelho, pilha e o print. Resolvido volta a abrir sozinho se acontecer de novo.
 - **Moderação**, **Administradores** e **Registro** de todas as ações, inclusive login que falhou e quem abriu um print.
 
-**Relatório de erro automático** (`erros/RelatorioErros.kt`): quando o app fecha sozinho ou dá um erro inesperado, ele guarda a pilha, a aba, a versão e o aparelho, mais um print **da janela do próprio Corrida Certa**, e manda quando houver internet. Erro de rede não vira relatório, e o mesmo erro não repete em 10 minutos. O print pode ser desligado em Perfil › Configuração › Relatório de erros.
+**Relatório de erro automático** (`erros/RelatorioErros.kt`): quando o app fecha sozinho ou dá um erro inesperado, ele guarda só o erro técnico (a pilha sem e-mails nem tokens, a aba, a versão e o aparelho), sem print de tela, e manda quando houver internet. Erro de rede não vira relatório, e o mesmo erro não repete em 10 minutos.
 
 ## Tecnologias
 

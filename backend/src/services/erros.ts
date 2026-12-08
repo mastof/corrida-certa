@@ -4,7 +4,8 @@ import { AppError } from './errors';
 
 /*
  * Relatórios de erro que o app manda sozinho: crash (o app fechou) ou erro
- * inesperado. Podem vir com um print da tela do próprio app. Ficam 90 dias.
+ * inesperado: só o erro técnico (o print de tela saiu do app; o servidor não guarda
+ * mais nenhum). Ficam 90 dias.
  */
 
 export const REGRAS_ERROS = {
