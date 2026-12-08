@@ -10,6 +10,15 @@ DOMINIO {
 		X-Content-Type-Options "nosniff"
 		-Server
 	}
-	# o Caddy troca o X-Forwarded-For pelo IP de quem chegou (o servidor confia só nele: TRUST_PROXY=127.0.0.1)
-	reverse_proxy 127.0.0.1:PORTA
+	# APK de teste para baixar: /opt/corrida-certa/publico/apk-<aleatório>/arquivo.apk (sem listar a pasta)
+	@apk path /apk-*
+	handle @apk {
+		root * /opt/corrida-certa/publico
+		header Content-Disposition attachment
+		file_server
+	}
+	# o resto vai para o servidor; o Caddy troca o X-Forwarded-For pelo IP de quem chegou (TRUST_PROXY=127.0.0.1)
+	handle {
+		reverse_proxy 127.0.0.1:PORTA
+	}
 }
