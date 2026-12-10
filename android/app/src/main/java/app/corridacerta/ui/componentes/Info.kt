@@ -31,8 +31,8 @@ import app.corridacerta.ui.tema.Espaco
 import app.corridacerta.ui.tema.Raio
 import app.corridacerta.ui.tema.Tipos
 
-/** Um bloco da explicação: título curto + texto. */
-data class TopicoInfo(val titulo: String, val texto: String)
+/** Um bloco da explicação: título curto + texto e, se tiver, um link (rótulo, endereço). */
+data class TopicoInfo(val titulo: String, val texto: String, val link: Pair<String, String>? = null)
 
 /**
  * Botão "i" da moldura: abre uma explicação curta da tela (o que é, de onde
@@ -63,6 +63,14 @@ fun BotaoInfo(titulo: String, topicos: List<TopicoInfo>, modifier: Modifier = Mo
                         Column(verticalArrangement = Arrangement.spacedBy(Espaco.meio)) {
                             BasicText(t.titulo, style = Tipos.corpo.copy(color = c.tinta, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold))
                             BasicText(t.texto, style = Tipos.corpo.copy(color = c.tinta2))
+                            t.link?.let { (rotulo, endereco) ->
+                                val uri = androidx.compose.ui.platform.LocalUriHandler.current
+                                BasicText(
+                                    rotulo,
+                                    style = Tipos.corpo.copy(color = c.tinta, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold, textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline),
+                                    modifier = Modifier.heightIn(min = Espaco.alvo).clickable(role = Role.Button, onClickLabel = "Abrir no navegador") { runCatching { uri.openUri(endereco) } }.padding(vertical = Espaco.meio),
+                                )
+                            }
                         }
                     }
                 }

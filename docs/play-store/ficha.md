@@ -31,7 +31,7 @@ GANHOS E META
 Veja o lucro do dia, da semana e do mês, já sem o custo do veículo. Defina uma meta por dia e acompanhe quanto falta.
 
 COMBUSTÍVEL MAIS BARATO PERTO
-Mapa com os postos num raio de 3 km e o preço de cada combustível. Os preços vêm da ANP (governo federal) e são atualizados pelos próprios motoristas, que informam e conferem o preço da bomba. Cada preço mostra a fonte e há quantos dias foi visto. No posto, o app ainda diz se compensa desviar até ele.
+Mapa com os postos num raio de 3 km e o preço de cada combustível. Os preços de referência vêm do levantamento público de preços da ANP (Agência Nacional do Petróleo) e são atualizados pelos próprios motoristas, que informam e conferem o preço da bomba. Cada preço mostra a fonte e há quantos dias foi visto. No posto, o app ainda diz se compensa desviar até ele.
 
 LEMBRETES DE MANUTENÇÃO
 Troca de óleo, pneus e revisão pelo hodômetro, para não ser pego de surpresa.
@@ -48,6 +48,11 @@ PRIVACIDADE
 A leitura da tela e dos avisos é opcional, acontece no seu celular e só funciona nos apps das plataformas. Seus dados não são vendidos. Você pode apagar suas corridas e a sua conta quando quiser, pelo próprio app.
 
 O Corrida Certa não é ligado à Uber, 99, iFood, inDrive nem a nenhuma outra plataforma. Os nomes aparecem só para indicar com quais apps ele funciona.
+
+FONTE DOS PREÇOS
+Os preços de referência vêm do Levantamento de Preços de Combustíveis da ANP, publicado em: https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/precos/levantamento-de-precos-de-combustiveis-ultimas-semanas-pesquisadas
+
+O Corrida Certa não é um app do governo, não é ligado à ANP e não representa nenhum órgão público. Os preços informados pelos motoristas não são oficiais.
 ```
 
 ## Outros campos

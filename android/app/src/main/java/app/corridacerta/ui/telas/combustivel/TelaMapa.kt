@@ -104,6 +104,9 @@ data class Conferir(
     val autor: app.corridacerta.dados.Autor? = null,
 )
 
+/** Página oficial do levantamento de preços da ANP (fonte dos preços de referência). */
+private const val FONTE_ANP = "https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/precos/levantamento-de-precos-de-combustiveis-ultimas-semanas-pesquisadas"
+
 private val COMBUSTIVEIS_MAPA = listOf(Combustivel.Gasolina, Combustivel.Etanol, Combustivel.Aditivada, Combustivel.DieselS10, Combustivel.Gnv)
 
 private val SALVA_PILHA = Saver<List<Rota>, String>(save = { pilhaEmTexto(it) }, restore = { pilhaDoTexto(it) })
@@ -258,7 +261,11 @@ private fun TelaMapa(
         Column(Modifier.padding(start = Espaco.e2, end = Espaco.e2, top = Espaco.e3, bottom = Espaco.e2), verticalArrangement = Arrangement.spacedBy(Espaco.e2)) {
             Moldura("Postos · raio de 3 km", "Combustível", subtituloMapa(postos.size, comPreco.size, carregando)) {
                 app.corridacerta.ui.componentes.BotaoInfo("Combustível", listOf(
-                    app.corridacerta.ui.componentes.TopicoInfo("De onde vêm os preços", "Toda semana o app puxa os preços da ANP (governo). Os motoristas atualizam no dia a dia. Cada preço mostra a fonte e a idade."),
+                    app.corridacerta.ui.componentes.TopicoInfo(
+                        "De onde vêm os preços",
+                        "Toda semana o app puxa os preços de referência do levantamento público de preços da ANP (Agência Nacional do Petróleo). Os motoristas atualizam no dia a dia. Cada preço mostra a fonte e a idade. O Corrida Certa não é um app do governo, não é ligado à ANP e não representa nenhum órgão público; os preços informados pelos motoristas não são oficiais.",
+                        link = "Ver a fonte oficial na ANP (gov.br)" to FONTE_ANP,
+                    ),
                     app.corridacerta.ui.componentes.TopicoInfo("Informar e conferir", "No posto (até 300 m), informe o preço da bomba. Ele vale para todos quando outros motoristas conferirem: 3 confirmações, ou 5 se o preço for muito diferente."),
                     app.corridacerta.ui.componentes.TopicoInfo("Pontos", "Preço confirmado dá 10 pontos; votar com a maioria, 2. Mais pontos, mais peso no seu voto. Ficar 30 dias sem participar tira pontos."),
                     app.corridacerta.ui.componentes.TopicoInfo("Compensa desviar?", "No detalhe do posto, o app compara com o posto com preço mais perto de você e desconta o custo do desvio, pelo custo por km do seu veículo (Perfil › Configuração › Seu veículo)."),

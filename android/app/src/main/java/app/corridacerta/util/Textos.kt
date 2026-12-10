@@ -29,11 +29,13 @@ fun nomeDaBandeira(bandeira: String?): String? =
     }
 
 /**
- * Teclado da bomba: até 4 dígitos, sempre com 3 casas (R$ x,xxx).
+ * Teclado da bomba: até 4 dígitos, sempre com 3 casas (R$ x,xxx). Bastam os 2
+ * primeiros: o que faltar vira zero ("47" → 4,700; "479" → 4,790).
  * `tecla` é "0".."9", "apagar" ou "limpar".
  */
 object TecladoPreco {
     const val DIGITOS = 4
+    const val MINIMO = 2
 
     fun teclar(atual: String, tecla: String): String = when (tecla) {
         "apagar" -> atual.dropLast(1)
@@ -41,12 +43,15 @@ object TecladoPreco {
         else -> if (tecla.length == 1 && tecla[0].isDigit() && atual.length < DIGITOS) atual + tecla else atual
     }
 
-    /** "60" → "6,0__" (o visor mostra o que falta). */
+    /** "6" → "6,___"; com 2 dígitos ou mais o que falta já aparece como zero: "47" → "4,700". */
     fun visor(digitos: String): String {
-        val d = digitos.padEnd(DIGITOS, '_')
+        val d = digitos.padEnd(DIGITOS, if (digitos.length >= MINIMO) '0' else '_')
         return "${d[0]},${d.substring(1)}"
     }
 
-    /** "6099" → 6.099; incompleto → null. */
-    fun valor(digitos: String): Double? = if (digitos.length == DIGITOS) digitos.toInt() / 1000.0 else null
+    /** Milésimos de real: "479" → 4790; menos de 2 dígitos → null. */
+    fun milesimos(digitos: String): Int? = if (digitos.length >= MINIMO) digitos.padEnd(DIGITOS, '0').toInt() else null
+
+    /** "6099" → 6.099; "47" → 4.7; menos de 2 dígitos → null. */
+    fun valor(digitos: String): Double? = milesimos(digitos)?.let { it / 1000.0 }
 }

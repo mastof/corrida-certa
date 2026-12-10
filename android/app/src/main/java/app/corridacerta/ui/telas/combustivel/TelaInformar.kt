@@ -148,7 +148,7 @@ fun TelaInformar(dep: Dependencias, postoId: Int, inicial: Combustivel, rotuloVo
         Column(
             Modifier.fillMaxWidth().background(c.rebaixo, Raio.card).border(1.dp, c.linha, Raio.card)
                 .padding(vertical = Espaco.e3, horizontal = Espaco.e2)
-                .semantics { liveRegion = LiveRegionMode.Polite; contentDescription = if (valor != null) "R$ ${precoBomba(digitos.toInt())} ${combustivel.porUnidade}" else "Digite o preço: ${digitos.length} de 4 dígitos" },
+                .semantics { liveRegion = LiveRegionMode.Polite; contentDescription = TecladoPreco.milesimos(digitos)?.let { "R$ ${precoBomba(it)} ${combustivel.porUnidade}" } ?: "Digite o preço: pelo menos 2 dígitos" },
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(Espaco.e1),
         ) {
@@ -168,7 +168,7 @@ fun TelaInformar(dep: Dependencias, postoId: Int, inicial: Combustivel, rotuloVo
         erro?.let { Aviso(it) }
         if (enviando) BotaoLinha("Enviando…", {}, Modifier.fillMaxWidth(), enabled = false)
         else if (valor != null) BotaoAcao("Enviar preço", ::enviar)
-        else BotaoLinha("Digite os 4 dígitos do preço", {}, Modifier.fillMaxWidth(), enabled = false)
+        else BotaoLinha("Digite pelo menos 2 dígitos do preço", {}, Modifier.fillMaxWidth(), enabled = false)
 
         BasicText(
             "Vale para todos depois que outros motoristas confirmarem",

@@ -54,8 +54,13 @@ class TextosTest {
         assertEquals("6,099", TecladoPreco.visor(d))
         assertEquals(6.099, TecladoPreco.valor(d)!!, 1e-9)
         d = TecladoPreco.teclar(d, "apagar")
-        assertEquals("6,09_", TecladoPreco.visor(d))
-        assertNull(TecladoPreco.valor(d))
+        assertEquals("6,090", TecladoPreco.visor(d)) // "609" vale 6,090
+        assertEquals(6.09, TecladoPreco.valor(d)!!, 1e-9)
+        assertEquals(4700, TecladoPreco.milesimos("47"))
+        assertEquals("4,700", TecladoPreco.visor("47"))
+        assertEquals(4790, TecladoPreco.milesimos("479"))
+        assertEquals("6,___", TecladoPreco.visor("6"))
+        assertNull(TecladoPreco.valor("6"))
         assertEquals("", TecladoPreco.teclar(d, "limpar"))
         assertEquals("_,___", TecladoPreco.visor(""))
     }
