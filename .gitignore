@@ -18,3 +18,5 @@ video/previa/
 *.apk
 *.aab
 .claude/
+# arquivos entregues (APK, AAB, vídeos)
+entregas/
